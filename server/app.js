@@ -31,7 +31,10 @@ export async function createApp(plans) {
   });
   app.post("/api/plans", async (req, res) => {
     const error = validate(req.body);
-    if (error) return res.status(400).json({ error });
+    if (error)
+      return res
+        .status(400)
+        .json({ error: error.message, field: error.field });
     const { base, title, budget } = req.body;
     const rows = req.body.rows.map(
       ({ id, name, type, size, hours, cpu, memory }) => ({

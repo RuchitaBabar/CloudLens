@@ -39,24 +39,57 @@ export function Editor({ item, rows, close, update }) {
       memory: 40,
     },
   );
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
   const duplicate = rows.some(
     (x) =>
       x.id !== r.id && x.name.toLowerCase() === r.name.trim().toLowerCase(),
   );
+  const validateField = (key, value) => {
+    switch (key) {
+      case "name": {
+        const trimmed = String(value).trim();
+        if (!trimmed || trimmed.length > 40)
+          return "Resource name must be 1-40 characters.";
+        if (duplicate)
+          return "Name already in use.";
+        return undefined;
+      }
+      case "cpu":
+        if (!Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > 100)
+          return "CPU must be 0-100.";
+        return undefined;
+      case "memory":
+        if (!Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > 100)
+          return "Memory must be 0-100.";
+        return undefined;
+      case "hours":
+        if (!Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > 730)
+          return "Hours must be 0-730.";
+        return undefined;
+      default:
+        return undefined;
+    }
+  };
   const field = (key, numeric = false) => ({
     value: r[key],
-    onChange: (e) =>
-      set({
-        ...r,
-        [key]:
-          numeric && e.target.value !== ""
-            ? Number(e.target.value)
-            : e.target.value,
-      }),
+    onChange: (e) => {
+      const value = numeric && e.target.value !== "" ? Number(e.target.value) : e.target.value;
+      set({ ...r, [key]: value });
+      setErrors((prev) => {
+        const next = { ...prev, [key]: validateField(key, value) };
+        return Object.values(next).some(Boolean) ? next : {};
+      });
+    },
   });
+  const invalidName = !r.name.trim() || duplicate;
+  const invalidCpu = errors.cpu !== undefined;
+  const invalidMemory = errors.memory !== undefined;
+  const invalidHours = errors.hours !== undefined;
+  const hasErrors = invalidName || invalidCpu || invalidMemory || invalidHours;
   function submit(e) {
     e.preventDefault();
-    if (duplicate || !r.name.trim()) return;
+    if (hasErrors) return;
     update({ ...r, name: r.name.trim(), id: r.id || crypto.randomUUID() });
   }
   return (
@@ -71,7 +104,7 @@ export function Editor({ item, rows, close, update }) {
             {...field("name")}
           />
         </label>
-        {duplicate && <p role="alert">Name already in use.</p>}
+        {errors.name && <p role="alert">{errors.name}</p>}
         <div className="pair">
           <label>
             Service
@@ -107,6 +140,7 @@ export function Editor({ item, rows, close, update }) {
                 max={k === "hours" ? 730 : 100}
                 {...field(k, true)}
               />
+              {errors[k] && <p role="alert">{errors[k]}</p>}
             </label>
           ))}
         </div>
@@ -118,7 +152,10 @@ export function Editor({ item, rows, close, update }) {
           <strong>
             {usd(rates[r.type][r.size])}/h · {usd(cost(r))}/mo
           </strong>
-          <button className="primary" disabled={duplicate || !r.name.trim()}>
+          <button
+            className="primary"
+            disabled={hasErrors || duplicate || !r.name.trim()}
+          >
             Apply to draft
           </button>
         </div>

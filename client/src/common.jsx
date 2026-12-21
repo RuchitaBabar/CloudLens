@@ -23,6 +23,10 @@ export async function api(body) {
       : {},
   );
   const data = await res.json();
-  if (!res.ok) throw Error(data.error);
+  if (!res.ok) {
+    const err = Error(data.error);
+    err.field = data.field;
+    throw err;
+  }
   return data;
 }

@@ -29,6 +29,11 @@ export function Inventory({ rows, show }) {
           Resources <small>{rows.length}</small>
         </h2>
         <div className="flex">
+          <span className="pill">
+            <small>
+              {rows.length} / 100 resources
+            </small>
+          </span>
           <label className="search">
             <Search />
             <input

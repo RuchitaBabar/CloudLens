@@ -317,7 +317,7 @@ function App() {
               {usd(current.bill)} → {usd(stats.bill)} per month. This version
               becomes your new baseline.
             </p>
-            {error && <p role="alert">{error}</p>}
+            <p role="alert">{typeof error === "object" ? error.message + " (" + error.field + ")" : error}</p>
             <button className="primary" disabled={busy}>
               Save version
             </button>

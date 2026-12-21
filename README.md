@@ -88,14 +88,33 @@ Run `npm test` with local MongoDB running. For remote tests, set TEST_MONGODB_UR
 
 ## 8. AI development experience
 
-Codex assisted with implementation, tests and browser checks. The build, six automated tests and a Chromium walkthrough passed in the development environment. The walkthrough included fitting the budget, discarding edits, saving and reloading a scenario, loading history, editing inventory and triggering a budget warning.
+I used [Code0 in VS Code](https://marketplace.visualstudio.com/items?itemName=frigga.code0) to review CloudLens and improve how it handles invalid resource entries. I first requested a read-only review, then approved a focused plan for validation and error handling on the `code0/improve-input-validation-error-handling` branch. Codex also assisted with the initial implementation, testing and review.
 
-The required [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) was unavailable in that environment. The following activities are planned and still need actual Code0 results.
+One useful finding came from checking Code0’s recommendations against the existing code. It suggested adding a lock for simultaneous saves. The API already assigns competing saves the same next version ID. MongoDB accepts one insert, and the API returns HTTP 409 for the conflict. The integration test checks for one 201 and one 409. I kept that design and focused the changes on feedback users see while editing a plan.
 
-## 9. Code0 activity log
+## 9. Code0 development activities
 
-| Task | Prompt for Code0 | Independent verification | Actual advice and outcome |
-| --- | --- | --- | --- |
-| Budget algorithm | Review budgetPlan in shared/engine.js. Under which assumptions does greedy selection minimize change count? | Compare the $1,100, $1,000 and $900 cases with hand calculations and npm test. | Pending |
-| API validation | Suggest tests for the 100-resource cap and whitespace in names. | Add boundary cases to tests/cloud.test.js and run npm test. | Pending |
-| Save conflicts | Explain the race between reading the latest plan and inserting the next version. | Open two tabs, save different drafts and verify that only one creates a version. Check HTTP 409 in DevTools. | Pending |
+| Activity | How Code0 helped | Independent check and outcome |
+| --- | --- | --- |
+| Architecture and algorithm review | Traced the React, Express and MongoDB workflow and reviewed the greedy planner. | The existing engine checks `size > 0` before downsizing and stops when the budget is met. Both safeguards were retained. |
+| Backend validation | Edited `server/validate.js` and `server/app.js` to identify the invalid field and explain the problem. | The original tests check that invalid input is rejected. They do not establish that every new field name and message is correct. |
+| Resource editor | Added inline feedback for resource names, CPU, memory and hours in `Editor.jsx` and updated the Apply button logic. | The server rules provide the reference limits of 0–100% utilization and 0–730 hours. The editor changes target those same limits. |
+| Resource count | Updated `Inventory.jsx` to show the current count against the 100-resource limit. | The original editor already disabled additions at 100, and the API rejected larger plans. The change makes the limit visible. |
+| API error feedback | Updated `common.jsx` and `main.jsx` to carry field information from the API to the interface. | The original client displayed only a message. The revised handling also uses the field when available. |
+
+### Verification results
+
+I ran the following checks on Windows with MongoDB Community Server running locally and the MongoDB Node.js driver updated to 7.10.1.
+
+| Check | Result |
+| --- | --- |
+| `npm audit` | 0 vulnerabilities reported |
+| `npm test` | 6 passed, 0 failed, 0 skipped |
+| `npm run build` | Vite production build succeeded |
+| `npm start` | Dashboard loaded at http://127.0.0.1:3000 |
+
+The integration test verified database initialization, API validation, server-side cost calculations, concurrent saves and plan history. The other five tests covered recommendations, memory limits, idle and paused resources, invalid input, duplicate names and budget feasibility.
+
+The dashboard showed the sample estimate falling from **$1,206.60 to $1,089.80**. That saves **$116.80 per month** in the simulation and leaves $10.20 of the $1,100 budget. The three remaining suggestions would save another $156.20 if applied.
+
+For a manual editor check, try a duplicate name, CPU of 101%, memory of −1% and 731 hours. Confirm each invalid value displays a specific message and blocks applying the draft. Correct the values, save the plan and reload to check persistence.
