@@ -2,7 +2,7 @@
 
 ## 1. Cloud cost simulator
 
-A team has a $1,100 monthly budget and an estimated bill of $1,206.60. Which resources should it change first? CloudLens lets a developer model changes, compare savings and keep a history of alternatives. All prices and workloads are simulated. No cloud account or real infrastructure is involved.
+CloudLens is a full-stack cloud cost optimization simulator built using the MERN stack. It helps users analyze infrastructure expenses, identify underutilized resources and evaluate cost-saving strategies through an interactive dashboard. The application integrates a greedy budget optimization algorithm, resource utilization analysis and version-based scenario management, enabling users to make informed infrastructure decisions without requiring a live cloud account or incurring actual cloud expenses.
 
 ![CloudLens showing eight resources and four recommendations](docs/overview.png)
 
