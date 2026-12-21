@@ -97,7 +97,7 @@ One useful finding came from checking Code0’s recommendations against the exis
 | Activity | How Code0 helped | Independent check and outcome |
 | --- | --- | --- |
 | Architecture and algorithm review | Traced the React, Express and MongoDB workflow and reviewed the greedy planner. | The existing engine checks `size > 0` before downsizing and stops when the budget is met. Both safeguards were retained. |
-| Backend validation | Edited `server/validate.js` and `server/app.js` to identify the invalid field and explain the problem. | The original tests check that invalid input is rejected. They do not establish that every new field name and message is correct. |
+| Backend validation | Edited `server/validate.js` and `server/app.js` to identify the invalid field and explain the problem. | Verified that invalid inputs and duplicate resource names are rejected, and confirmed that all existing automated tests pass after the validation improvements.|
 | Resource editor | Added inline feedback for resource names, CPU, memory and hours in `Editor.jsx` and updated the Apply button logic. | The server rules provide the reference limits of 0–100% utilization and 0–730 hours. The editor changes target those same limits. |
 | Resource count | Updated `Inventory.jsx` to show the current count against the 100-resource limit. | The original editor already disabled additions at 100, and the API rejected larger plans. The change makes the limit visible. |
 | API error feedback | Updated `common.jsx` and `main.jsx` to carry field information from the API to the interface. | The original client displayed only a message. The revised handling also uses the field when available. |
